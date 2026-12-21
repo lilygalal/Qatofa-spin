@@ -155,7 +155,7 @@ spinBtn.addEventListener("click",async()=>{
     const result=Array.isArray(data)?data[0]:data;
     if(!result||!result.prize)throw new Error("Invalid response");
     await animateToPrize(result.prize);
-    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبتي: ${result.prize}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}`;
+    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبت: ${result.prize}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}`;
   }catch(err){
     const msg=(err.message||"").toLowerCase();
     if(msg.includes("both spins")||msg.includes("used both"))statusBox.textContent="استخدم المحاولتين المخصصتين للرقم ده بالفعل ❤️";
