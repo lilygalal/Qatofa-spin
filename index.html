@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qatofa | Spin & Win</title>
+<style>
+:root{--brown:#4b281d;--cream:#fff7eb;--orange:#ed8b2f;--gold:#f4c77b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#754b36,#321910);font-family:Tahoma,Arial,sans-serif;color:var(--brown);display:flex;justify-content:center;padding:22px 12px}
+main{width:min(100%,520px);background:var(--cream);border-radius:28px;padding:24px 20px 28px;text-align:center;box-shadow:0 18px 55px #1d0e0a66}
+.brand{letter-spacing:8px;color:#d8ad69;font-size:14px;font-weight:bold}
+h1{direction:ltr;font-size:clamp(32px,8vw,46px);margin:8px 0;color:var(--brown)}
+.subtitle{font-size:19px;margin:0 0 18px;color:#7b5542}
+.wheel-wrap{position:relative;width:min(82vw,340px);height:min(82vw,340px);margin:12px auto 22px}
+canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 12px #4b281d30)}
+.pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:34px solid #4b281d;filter:drop-shadow(0 2px 2px #0004)}
+.logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--cream);border:7px solid var(--brown);display:grid;place-items:center;font-weight:bold;font-size:19px}
+label{display:block;text-align:right;font-weight:bold;margin:14px 2px 8px;font-size:17px}
+input{width:100%;padding:17px 14px;border:2px solid #e4d4c3;border-radius:17px;font-size:20px;text-align:center;direction:ltr;background:white;color:var(--brown);outline:none}
+input:focus{border-color:var(--orange)}
+button{width:100%;margin-top:14px;padding:17px;border:0;border-radius:16px;background:linear-gradient(100deg,#f5b34f,#e57b27);color:#3e2117;font-weight:bold;font-size:23px;cursor:pointer;box-shadow:0 6px 0 #a94f1e}
+button:disabled{opacity:.6;cursor:not-allowed}
+#status{min-height:52px;margin:18px 0 4px;font-size:17px;line-height:1.7;font-weight:bold}
+.note{font-size:13px;line-height:1.9;color:#927b6b;margin:14px 0 0}
+footer{margin-top:22px;color:#e8c9a5;font-size:14px}
+.prize{font-size:22px;color:#a64f1f}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Q A T O F A</div>
+  <h1>🎁 Spin &amp; Win</h1>
+  <p class="subtitle">لفّي العجلة واكسبي مع قطوفة!</p>
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="700" height="700" aria-label="عجلة الجوائز"></canvas>
+    <div class="logo">قطوفة</div>
+  </div>
+
+  <label for="phone">رقم الموبايل بالصيغة الدولية</label>
+  <input id="phone" type="tel" inputmode="tel" placeholder="+2010XXXXXXXX" autocomplete="tel">
+  <button id="spin">لفّي العجلة</button>
+  <div id="status" role="status" aria-live="polite">اكتبي رقمك وابدئي اللعب ✨</div>
+  <p class="note">لكل رقم محاولتان فقط. من غير OTP، النظام لا يتحقق من ملكية الرقم؛ استخدمي نفس الرقم عند الطلب واحتفظي بصورة الجائزة.</p>
+</main>
+<footer>قطوفة — القطايف اللي بتحبها، بشكل جديد 🤎</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://ksmmknjoexebcfforykq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Mll9athTKRNerol6DNbDKg_y9bF9p5e";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const prizes = [
+  "10% Discount",
+  "20% Discount",
+  "30% Discount",
+  "Free Sweet Qatofa",
+  "Two Free Sauces"
+];
+const colors = ["#f3b34f","#6e3e2d","#e98b35","#f7d9a6","#a85b32"];
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const statusBox = document.getElementById("status");
+const spinBtn = document.getElementById("spin");
+let rotation = 0;
+let busy = false;
+
+function drawWheel(){
+  const cx=350, cy=350, r=330, arc=Math.PI*2/prizes.length;
+  ctx.clearRect(0,0,700,700);
+  prizes.forEach((p,i)=>{
+    const start=-Math.PI/2+i*arc+rotation;
+    const end=start+arc;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
+    ctx.fillStyle=colors[i];ctx.fill();
+    ctx.strokeStyle="#fff7eb";ctx.lineWidth=7;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);
+    ctx.textAlign="right";ctx.fillStyle=(i===1||i===4)?"#fff7eb":"#4b281d";
+    ctx.font="bold 27px Tahoma,Arial";
+    const lines = p.split(" ");
+    if(lines.length>2){
+      ctx.fillText(lines.slice(0,2).join(" "),r-25,-7);
+      ctx.fillText(lines.slice(2).join(" "),r-25,27);
+    }else ctx.fillText(p,r-25,8);
+    ctx.restore();
+  });
+}
+drawWheel();
+
+function normalizePhone(v){return v.replace(/[\s()-]/g,"");}
+function animateToPrize(prize){
+  const idx=prizes.indexOf(prize);
+  if(idx<0)return Promise.resolve();
+  const arc=2*Math.PI/prizes.length;
+  const targetMod=((-(idx+0.5)*arc)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  const current=((rotation%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  const delta=(targetMod-current+2*Math.PI)%(2*Math.PI);
+  const start=rotation, end=rotation+Math.PI*10+delta, duration=4200, t0=performance.now();
+  return new Promise(resolve=>{
+    function frame(now){
+      const t=Math.min(1,(now-t0)/duration), eased=1-Math.pow(1-t,4);
+      rotation=start+(end-start)*eased;drawWheel();
+      if(t<1)requestAnimationFrame(frame);else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+spinBtn.addEventListener("click", async()=>{
+  if(busy)return;
+  const phone=normalizePhone(document.getElementById("phone").value);
+  if(!/^\+201[0125]\d{8}$/.test(phone)){
+    statusBox.textContent="اكتبي رقم مصري صحيح بالصيغة الدولية، مثال: +201012345678";
+    return;
+  }
+  busy=true;spinBtn.disabled=true;statusBox.textContent="العجلة بتلف... حظ سعيد! 🍀";
+  try{
+    const {data,error}=await db.rpc("spin_wheel",{p_phone:phone});
+    if(error)throw error;
+    const result=Array.isArray(data)?data[0]:data;
+    if(!result || !result.prize)throw new Error("لم يصلنا رد صحيح من قاعدة البيانات.");
+    await animateToPrize(result.prize);
+    statusBox.innerHTML=`<span class="prize">🎉 مبروك! كسبتي: ${result.prize}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}`;
+  }catch(err){
+    const msg=(err.message||"").toLowerCase();
+    if(msg.includes("both spins")||msg.includes("used both")){
+      statusBox.textContent="استخدمتي المحاولتين المخصصتين للرقم ده بالفعل ❤️";
+    }else if(msg.includes("invalid phone")){
+      statusBox.textContent="رقم الموبايل غير صحيح. استخدمي الصيغة الدولية +20.";
+    }else{
+      console.error(err);
+      statusBox.textContent="حصلت مشكلة في الاتصال. راجعي إعدادات Supabase ودالة spin_wheel، ثم جرّبي تاني.";
+    }
+  }finally{busy=false;spinBtn.disabled=false;}
+});
+</script>
+</body>
+</html>
