@@ -32,6 +32,8 @@ button{width:100%;margin-top:14px;padding:17px;border:0;border-radius:16px;backg
 button:disabled{opacity:.6;cursor:not-allowed}
 #status{min-height:52px;margin:18px 0 4px;font-size:17px;line-height:1.7;font-weight:bold;text-align:center}
 .prize-result{font-size:22px;color:#a64f1f}
+.whatsapp-btn{display:block;width:100%;margin:14px auto 0;padding:14px 16px;border-radius:14px;background:#25D366;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;box-shadow:0 4px 0 #168a43;direction:rtl}
+.whatsapp-btn:hover{filter:brightness(.96)}
 footer{text-align:center;margin-top:18px;color:#8a6956;font-size:13px}
 @media(max-width:700px){main{padding:20px 15px}.layout{grid-template-columns:1fr;gap:12px}.wheel-wrap{width:min(78vw,340px);height:min(78vw,340px)}.prizes{max-width:420px;margin:auto;width:100%}.prize-item{font-size:18px}}
 </style>
@@ -160,14 +162,9 @@ spinBtn.addEventListener("click",async()=>{
     const result=Array.isArray(data)?data[0]:data;
     if(!result||!result.prize)throw new Error("Invalid response");
     await animateToPrize(result.prize);
-    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبت: ${result.prize}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}`;
-  }catch(err){
-    const msg=(err.message||"").toLowerCase();
-    if(msg.includes("both spins")||msg.includes("used both"))statusBox.textContent="استخدمت المحاولتين المخصصتين للرقم ده بالفعل ❤️";
-    else if(msg.includes("invalid phone"))statusBox.textContent="رقم الموبايل غير صحيح. اكتبي الرقم المصري المكوّن من 11 رقمًا." ;
-    else{console.error(err);statusBox.textContent="حصلت مشكلة في الاتصال. راجعي إعدادات Supabase ودالة spin_wheel، ثم جرّبي تاني.";}
-  }finally{busy=false;spinBtn.disabled=false;}
-});
-</script>
-</body>
-</html>
+    const prizeArabic = {
+      "10% Discount":"خصم 10%", "15% Discount":"خصم 15%", "20% Discount":"خصم 20%",
+      "25% Discount":"خصم 25%", "30% Discount":"خصم 30%", "40% Discount":"خصم 40%", "50% Discount":"خصم 50%"
+    }[result.prize] || result.prize;
+    const message = `أهلاً قطوفة ❤️ كسبت ${prizeArabic} في لعبة Spin & Win. رقم موبايلي: ${phone}. أريد تأكيد واستلام الجائزة.`;
+    const whatsappUrl = `https://wa.me/201104049914?text=${encode
