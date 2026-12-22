@@ -153,7 +153,7 @@ spinBtn.addEventListener("click",async()=>{
   if(busy)return;
   const phone=normalizePhone(document.getElementById("phone").value);
   if(!/^\+201[0125]\d{8}$/.test(phone)){
-    statusBox.textContent="اكتب رقم موبايل مصري صحيح، مثال: 01012345678 أو +201012345678";return;
+    statusBox.textContent="اكتبي رقم موبايل مصري صحيح، مثال: 01012345678 أو +201012345678";return;
   }
   busy=true;spinBtn.disabled=true;statusBox.textContent="العجلة بتلف... حظ سعيد! 🍀";
   try{
@@ -168,7 +168,7 @@ spinBtn.addEventListener("click",async()=>{
     }[result.prize] || result.prize;
     const message = `أهلاً قطوفة ❤️ كسبت ${prizeArabic} في لعبة Spin & Win. رقم موبايلي: ${phone}. أريد تأكيد واستلام الجائزة.`;
     const whatsappUrl = `https://wa.me/201104049914?text=${encodeURIComponent(message)}`;
-    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبت: ${prizeArabic}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}<a class="whatsapp-btn" href="${whatsappUrl}" target="_blank" rel="noopener">يلا مستني إيه؟ خش دلوقتي اعمل أوردرَك واستفيد من الخصم! 🔥</a>`;
+    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبت: ${prizeArabic}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}<a class="whatsapp-btn" href="${whatsappUrl}" target="_blank" rel="noopener">اضغط هنا واطلب دلوقتي على WhatsApp واستفيد من الخصم! 🔥</a>`;
   }catch(err){
     const msg=(err.message||"").toLowerCase();
     if(msg.includes("both spins")||msg.includes("used both"))statusBox.textContent="استخدمت المحاولتين المخصصتين للرقم ده بالفعل ❤️";
