@@ -93,7 +93,7 @@ const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
 const statusBox = document.getElementById("status");
 const spinBtn = document.getElementById("spin");
-let rotation = 0, busy = false;
+let rotation = 0, busy = false, spinsComplete = false;
 
 function drawWheel(){
   const cx=350, cy=350, r=330, full=Math.PI*2;
@@ -150,12 +150,12 @@ function animateToPrize(prize){
 }
 
 spinBtn.addEventListener("click",async()=>{
-  if(busy)return;
+  if(busy || spinsComplete)return;
   const phone=normalizePhone(document.getElementById("phone").value);
   if(!/^\+201[0125]\d{8}$/.test(phone)){
-    statusBox.textContent="اكتبي رقم موبايل مصري صحيح، مثال: 01012345678 أو +201012345678";return;
+    statusBox.textContent="اكتب رقم موبايل مصري صحيح، مثال: 01012345678 أو +201012345678";return;
   }
-  busy=true;spinBtn.disabled=true;statusBox.textContent="العجلة بتلف... حظ سعيد! 🍀";
+  busy=true;spinBtn.disabled=true;statusBox.textContent="يلا نشوف الحظ مخبيلك إيه! 👀🎁";
   try{
     const {data,error}=await db.rpc("spin_wheel",{p_phone:phone});
     if(error)throw error;
@@ -166,15 +166,20 @@ spinBtn.addEventListener("click",async()=>{
       "10% Discount":"خصم 10%", "15% Discount":"خصم 15%", "20% Discount":"خصم 20%",
       "25% Discount":"خصم 25%", "30% Discount":"خصم 30%", "40% Discount":"خصم 40%", "50% Discount":"خصم 50%"
     }[result.prize] || result.prize;
-    const message = `أهلاً قطوفة ❤️ كسبت ${prizeArabic} في لعبة Spin & Win. رقم موبايلي: ${phone}. أريد تأكيد واستلام الجائزة.`;
+    const message = `أهلاً قطوفة 🤎 كسبت خصم ${prizeArabic.replace("خصم ","")} في لعبة Spin & Win 🎉\nرقم موبايلي: ${phone}\nعايز أعمل أوردر وأستفيد من الخصم 🔥`;
     const whatsappUrl = `https://wa.me/201104049914?text=${encodeURIComponent(message)}`;
-    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبت: ${prizeArabic}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}<a class="whatsapp-btn" href="${whatsappUrl}" target="_blank" rel="noopener">اضغط هنا واطلب دلوقتي على WhatsApp واستفيد من الخصم! 🔥</a>`;
+    if (Number(result.spins_used) === 1) {
+      statusBox.innerHTML = `<span class="prize-result">🎉 نتيجتك الحالية: ${prizeArabic}</span><br><span>خلي بالك! 👀 لو عملت الـSpin التانية، أول خصم هيتلغي والجديد هو اللي هيتحسب! 🔥</span><br><span>لسه ليك محاولة أخيرة.</span><a class="whatsapp-btn" href="${whatsappUrl}" target="_blank" rel="noopener">اضغط هنا واطلب دلوقتي على WhatsApp واستفيد من الخصم! 🔥</a>`;
+    } else {
+      spinsComplete = true;
+      statusBox.innerHTML = `<span class="prize-result">🎉 مبروك! خصمك النهائي: ${prizeArabic}</span><br><span>دي النتيجة اللي هتتحسب لك ❤️</span><a class="whatsapp-btn" href="${whatsappUrl}" target="_blank" rel="noopener">اضغط هنا واطلب دلوقتي على WhatsApp واستفيد من الخصم! 🔥</a>`;
+    }
   }catch(err){
     const msg=(err.message||"").toLowerCase();
     if(msg.includes("both spins")||msg.includes("used both"))statusBox.textContent="استخدمت المحاولتين المخصصتين للرقم ده بالفعل ❤️";
     else if(msg.includes("invalid phone"))statusBox.textContent="رقم الموبايل غير صحيح. اكتبي الرقم المصري المكوّن من 11 رقمًا." ;
-    else{console.error(err);statusBox.textContent="حصلت مشكلة في الاتصال. راجعي إعدادات Supabase ودالة spin_wheel، جرب تاني.";}
-  }finally{busy=false;spinBtn.disabled=false;}
+    else{console.error(err);statusBox.textContent="حصلت مشكلة في الاتصال. راجعي إعدادات Supabase ودالة spin_wheel،  جرب تاني.";}
+  }finally{busy=false;spinBtn.disabled=spinsComplete;}
 });
 </script>
 </body>
