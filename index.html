@@ -43,7 +43,7 @@ footer{text-align:center;margin-top:18px;color:#8a6956;font-size:13px}
 <header>
   <div class="brand">Q A T O F A</div>
   <h1>🎁 Spin &amp; Win!</h1>
-  <p class="subtitle">لف العجلة واكسبي مع قطوفة!</p>
+  <p class="subtitle">لف العجلة واكسب مع قطوفة!</p>
 </header>
 <div class="layout">
   <section class="wheel-area">
@@ -168,12 +168,12 @@ spinBtn.addEventListener("click",async()=>{
     }[result.prize] || result.prize;
     const message = `أهلاً قطوفة ❤️ كسبت ${prizeArabic} في لعبة Spin & Win. رقم موبايلي: ${phone}. أريد تأكيد واستلام الجائزة.`;
     const whatsappUrl = `https://wa.me/201104049914?text=${encodeURIComponent(message)}`;
-    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبت: ${prizeArabic}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}<a class="whatsapp-btn" href="${whatsappUrl}" target="_blank" rel="noopener">اطلب جائزتك على WhatsApp 💬</a>`;
+    statusBox.innerHTML=`<span class="prize-result">🎉 مبروك! كسبت: ${prizeArabic}</span><br>المحاولات المستخدمة: ${result.spins_used} — المتبقية: ${result.spins_remaining}<a class="whatsapp-btn" href="${whatsappUrl}" target="_blank" rel="noopener">يلا مستني إيه؟ خش دلوقتي اعمل أوردرَك واستفيد من الخصم! 🔥</a>`;
   }catch(err){
     const msg=(err.message||"").toLowerCase();
     if(msg.includes("both spins")||msg.includes("used both"))statusBox.textContent="استخدمت المحاولتين المخصصتين للرقم ده بالفعل ❤️";
     else if(msg.includes("invalid phone"))statusBox.textContent="رقم الموبايل غير صحيح. اكتبي الرقم المصري المكوّن من 11 رقمًا." ;
-    else{console.error(err);statusBox.textContent="حصلت مشكلة في الاتصال. راجعي إعدادات Supabase ودالة spin_wheel، ثم جرّبي تاني.";}
+    else{console.error(err);statusBox.textContent="حصلت مشكلة في الاتصال. راجعي إعدادات Supabase ودالة spin_wheel، جرب تاني.";}
   }finally{busy=false;spinBtn.disabled=false;}
 });
 </script>
