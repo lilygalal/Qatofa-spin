@@ -123,7 +123,7 @@ drawWheel();
 function normalizePhone(v){
   let phone = v.replace(/[\\s()-]/g,"");
   // Accept Egyptian local format (01XXXXXXXXX) and normalize it to +20 for Supabase.
-  if(/^01[0125]\\d{8}$/.test(phone)) phone = "+2" + phone;
+  if(/^01[0125]\d{8}$/.test(phone)) phone = "+2" + phone;
   return phone;
 }
 function animateToPrize(prize){
