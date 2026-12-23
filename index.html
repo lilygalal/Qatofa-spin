@@ -81,8 +81,8 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Keep these weights synchronized with the Supabase spin_wheel() function.
 const prizes = [
   {name:"10% Discount", chance:15},
-  {name:"15% Discount", chance:30},
-  {name:"20% Discount", chance:25},
+  {name:"15% Discount", chance:25},
+  {name:"20% Discount", chance:30},
   {name:"25% Discount", chance:20},
   {name:"30% Discount", chance:6},
   {name:"40% Discount", chance:3},
@@ -178,7 +178,7 @@ spinBtn.addEventListener("click",async()=>{
     const msg=(err.message||"").toLowerCase();
     if(msg.includes("both spins")||msg.includes("used both"))statusBox.textContent="استخدمت المحاولتين المخصصتين للرقم ده بالفعل ❤️";
     else if(msg.includes("invalid phone"))statusBox.textContent="رقم الموبايل غير صحيح. اكتب الرقم المصري المكوّن من 11 رقمًا." ;
-    else{console.error(err);statusBox.textContent="حصلت مشكلة في الاتصال. راجع إعدادات Supabase ودالة spin_wheel، جرب تاني.";}
+    else{console.error(err);statusBox.textContent="حصلت مشكلة في الاتصال. راجعي إعدادات Supabase ودالة spin_wheel، جرب تاني.";}
   }finally{busy=false;spinBtn.disabled=spinsComplete;}
 });
 </script>
