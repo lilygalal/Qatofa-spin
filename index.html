@@ -35,6 +35,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .whatsapp-btn{display:block;width:100%;margin:14px auto 0;padding:14px 16px;border-radius:14px;background:#25D366;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;box-shadow:0 4px 0 #168a43;direction:rtl}
 .whatsapp-btn:hover{filter:brightness(.96)}
 footer{text-align:center;margin-top:18px;color:#8a6956;font-size:13px}
+.terms-trigger{position:fixed;left:16px;bottom:14px;z-index:20;width:auto;margin:0;padding:9px 13px;border:1px solid #d8ad69;border-radius:22px;background:#fff7eb;color:#6e3e2d;font-size:13px;font-weight:bold;box-shadow:0 3px 10px #1d0e0a25;direction:ltr}
+.terms-backdrop{position:fixed;inset:0;z-index:30;background:#1d0e0acc;display:none;align-items:center;justify-content:center;padding:18px}
+.terms-backdrop.open{display:flex}
+.terms-dialog{width:min(100%,440px);max-height:80vh;overflow:auto;background:#fff7eb;border:2px solid #d8ad69;border-radius:22px;padding:22px;color:#4b281d;box-shadow:0 15px 45px #0005;direction:rtl;text-align:right}
+.terms-dialog h2{margin:0 0 14px;text-align:center;font-size:23px}
+.terms-dialog ol{padding-right:22px;margin:0;line-height:1.9;font-size:16px}
+.terms-close{width:100%;margin-top:18px;padding:12px;border:0;border-radius:13px;background:#6e3e2d;color:#fff;font-size:17px;box-shadow:none;direction:rtl}
+@media(max-width:700px){.terms-trigger{bottom:12px;left:12px}}
 @media(max-width:700px){main{padding:20px 15px}.layout{grid-template-columns:1fr;gap:12px}.wheel-wrap{width:min(78vw,340px);height:min(78vw,340px)}.prizes{max-width:420px;margin:auto;width:100%}.prize-item{font-size:18px}}
 </style>
 </head>
@@ -72,6 +80,17 @@ footer{text-align:center;margin-top:18px;color:#8a6956;font-size:13px}
 </div>
 <footer>قطوفة — القطايف اللي بتحبها، بشكل جديد 🤎</footer>
 </main>
+<button class="terms-trigger" id="termsOpen" type="button">Terms &amp; Conditions</button>
+<div class="terms-backdrop" id="termsBackdrop" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="terms-dialog">
+    <h2 id="termsTitle">الشروط والأحكام 🤎</h2>
+    <ol>
+      <li>لو قررت تعمل المحاولة التانية، خصم المحاولة الأولى بيتلغي، والخصم اللي هيتحسب لك هو نتيجة المحاولة التانية فقط.</li>
+      <li>لازم تتواصل معانا وتعمل الأوردر بنفس رقم الموبايل اللي سجلت بيه في اللعبة وكسبت عليه الخصم. مينفعش تكسب الخصم برقم وتتواصل أو تعمل الأوردر برقم تاني.</li>
+    </ol>
+    <button class="terms-close" id="termsClose" type="button">إغلاق</button>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://ksmmknjoexebcfforykq.supabase.co";
@@ -93,6 +112,10 @@ const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
 const statusBox = document.getElementById("status");
 const spinBtn = document.getElementById("spin");
+const termsBackdrop = document.getElementById("termsBackdrop");
+document.getElementById("termsOpen").addEventListener("click",()=>termsBackdrop.classList.add("open"));
+document.getElementById("termsClose").addEventListener("click",()=>termsBackdrop.classList.remove("open"));
+termsBackdrop.addEventListener("click",(event)=>{if(event.target===termsBackdrop)termsBackdrop.classList.remove("open")});
 let rotation = 0, busy = false, spinsComplete = false;
 
 function drawWheel(){
@@ -155,7 +178,7 @@ spinBtn.addEventListener("click",async()=>{
   if(!/^\+201[0125]\d{8}$/.test(phone)){
     statusBox.textContent="اكتب رقم موبايل مصري صحيح، مثال: 01012345678 أو +201012345678";return;
   }
-  busy=true;spinBtn.disabled=true;statusBox.textContent="يلا نشوف الحظ مخبيلك إيه! 👀🎁! ";
+  busy=true;spinBtn.disabled=true;statusBox.textContent="يلا نشوف الحظ مخبيلك إيه! 👀🎁!";
   try{
     const {data,error}=await db.rpc("spin_wheel",{p_phone:phone});
     if(error)throw error;
